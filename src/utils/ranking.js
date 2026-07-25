@@ -1,4 +1,3 @@
-import { CARS } from '../data/cars.js'
 import { COLORS } from '../data/colors.js'
 
 // Cor faz parte da identidade do carro pro ranking (ex: Supra vermelha e
@@ -9,7 +8,7 @@ function buildKey(record) {
 
 // classId === null mostra todas as classes misturadas (cada linha exibe a
 // classe usada); classId definido restringe à mesma classe.
-export function getBestTimesForTrack(records, trackId, classId, limit = 5) {
+export function getBestTimesForTrack(records, trackId, classId, limit = 5, cars = []) {
   const filtered = records.filter(
     (r) => r.trackId === trackId && (classId ? r.class === classId : true)
   )
@@ -28,7 +27,7 @@ export function getBestTimesForTrack(records, trackId, classId, limit = 5) {
     .slice(0, limit)
     .map((r) => ({
       ...r,
-      car: CARS.find((c) => c.id === r.carId),
+      car: cars.find((c) => c.id === r.carId),
       colorInfo: COLORS.find((c) => c.id === r.color),
     }))
 }
@@ -41,7 +40,7 @@ export function getBestTimesForTrack(records, trackId, classId, limit = 5) {
 // ordena pela média de colocação entre as pistas disputadas, com empate
 // resolvido por nº de vitórias, depois nº de pódios (top 3), depois melhor
 // colocação individual.
-export function getClassRanking(records, classId) {
+export function getClassRanking(records, classId, cars = []) {
   const classRecords = records.filter((r) => r.class === classId)
 
   const byTrack = new Map()
@@ -82,7 +81,7 @@ export function getClassRanking(records, classId) {
   return Array.from(stats.values())
     .map((entry) => ({
       ...entry,
-      car: CARS.find((c) => c.id === entry.carId),
+      car: cars.find((c) => c.id === entry.carId),
       colorInfo: COLORS.find((c) => c.id === entry.color),
       tracksCount: entry.positions.length,
       averagePosition: entry.positions.reduce((sum, p) => sum + p, 0) / entry.positions.length,

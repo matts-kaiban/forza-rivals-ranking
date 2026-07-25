@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { CLASSES } from '../data/classes.js'
 import { getClassRanking } from '../utils/ranking.js'
 
-export default function ClassRankingTable({ records }) {
+export default function ClassRankingTable({ records, cars }) {
   const [classId, setClassId] = useState(CLASSES[0]?.id ?? '')
 
-  const entries = useMemo(() => getClassRanking(records, classId), [records, classId])
+  const entries = useMemo(() => getClassRanking(records, classId, cars), [records, classId, cars])
 
   return (
     <section className="ranking">

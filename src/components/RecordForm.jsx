@@ -1,15 +1,11 @@
 import { useMemo, useState } from 'react'
-import { CARS } from '../data/cars.js'
-import { TRACKS } from '../data/tracks.js'
 import { COLORS } from '../data/colors.js'
 import { CLASSES } from '../data/classes.js'
 import { parseTimeToMs } from '../utils/time.js'
 import { isNewPersonalBest } from '../utils/ranking.js'
 import { addRecord } from '../storage/recordsStore.js'
 
-const MANUFACTURERS = [...new Set(CARS.map((c) => c.manufacturer))].sort()
-
-export default function RecordForm({ records, onRecordAdded }) {
+export default function RecordForm({ records, cars, tracks, onRecordAdded }) {
   const [classId, setClassId] = useState('')
   const [manufacturer, setManufacturer] = useState('')
   const [carId, setCarId] = useState('')
@@ -19,9 +15,14 @@ export default function RecordForm({ records, onRecordAdded }) {
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState(null)
 
+  const manufacturers = useMemo(
+    () => [...new Set(cars.map((c) => c.manufacturer))].sort(),
+    [cars]
+  )
+
   const modelsForManufacturer = useMemo(
-    () => CARS.filter((c) => c.manufacturer === manufacturer),
-    [manufacturer]
+    () => cars.filter((c) => c.manufacturer === manufacturer),
+    [cars, manufacturer]
   )
 
   function handleManufacturerChange(value) {
@@ -50,7 +51,7 @@ export default function RecordForm({ records, onRecordAdded }) {
     const saved = addRecord(candidate)
     onRecordAdded(saved)
 
-    const car = CARS.find((c) => c.id === carId)
+    const car = cars.find((c) => c.id === carId)
     setFeedback({
       isPB,
       message: isPB
@@ -80,7 +81,7 @@ export default function RecordForm({ records, onRecordAdded }) {
         Fabricante
         <select value={manufacturer} onChange={(e) => handleManufacturerChange(e.target.value)}>
           <option value="">Selecione o fabricante</option>
-          {MANUFACTURERS.map((m) => (
+          {manufacturers.map((m) => (
             <option key={m} value={m}>
               {m}
             </option>
@@ -116,7 +117,7 @@ export default function RecordForm({ records, onRecordAdded }) {
         Pista
         <select value={trackId} onChange={(e) => setTrackId(e.target.value)}>
           <option value="">Selecione a pista</option>
-          {TRACKS.map((t) => (
+          {tracks.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name} ({t.eventType})
             </option>

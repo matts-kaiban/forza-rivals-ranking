@@ -1,17 +1,22 @@
-import { useMemo, useState } from 'react'
-import { TRACKS } from '../data/tracks.js'
+import { useEffect, useMemo, useState } from 'react'
 import { CLASSES } from '../data/classes.js'
 import { getBestTimesForTrack } from '../utils/ranking.js'
 import { formatMsToTime } from '../utils/time.js'
 
-export default function RankingTable({ records }) {
-  const [trackId, setTrackId] = useState(TRACKS[0]?.id ?? '')
+export default function RankingTable({ records, cars, tracks }) {
+  const [trackId, setTrackId] = useState('')
   const [classId, setClassId] = useState('')
   const [showAll, setShowAll] = useState(false)
 
+  useEffect(() => {
+    if (!trackId && tracks.length > 0) {
+      setTrackId(tracks[0].id)
+    }
+  }, [tracks, trackId])
+
   const entries = useMemo(
-    () => getBestTimesForTrack(records, trackId, classId || null, showAll ? Infinity : 5),
-    [records, trackId, classId, showAll]
+    () => getBestTimesForTrack(records, trackId, classId || null, showAll ? Infinity : 5, cars),
+    [records, trackId, classId, showAll, cars]
   )
 
   return (
@@ -22,7 +27,7 @@ export default function RankingTable({ records }) {
         <label>
           Pista
           <select value={trackId} onChange={(e) => setTrackId(e.target.value)}>
-            {TRACKS.map((t) => (
+            {tracks.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name} ({t.eventType})
               </option>
